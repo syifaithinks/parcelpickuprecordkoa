@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Rekod Pengambilan Parcel SPX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Animasi lembut untuk notifikasi toast */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-animate {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+        /* Sembunyikan scrollbar yang tidak perlu pada tab */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-100">
+
+    <!-- Bekas Utama Mesra Telefon (Maksimum 480px di skrin besar supaya kekal kemas seperti aplikasi) -->
+    <div class="w-full max-w-md min-h-screen bg-slate-50 shadow-xl flex flex-col relative pb-10">
+
+        <!-- Pengepala Biru Penuh (Gaya Reka Bentuk B) -->
+        <header class="bg-blue-700 text-white px-5 pt-6 pb-10 rounded-b-[32px] shadow-md">
+            <div class="flex items-center justify-between mb-5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-blue-50 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Serahan SPX • Aktif
+                </span>
+                <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-xs font-extrabold tracking-wider border border-white/20">
+                    SPX
+                </div>
+            </div>
+            <h1 class="text-2xl font-extrabold leading-snug tracking-tight">
+                Semak & Rekod Parcel Pelanggan
+            </h1>
+            <p class="text-blue-100 text-sm mt-1.5 leading-relaxed">
+                Masukkan butiran pelanggan di bawah untuk rekod simpanan atau sahkan pelepasan parcel.
+            </p>
+        </header>
+
+        <!-- Kandungan Utama (Bertindih ke atas header) -->
+        <main class="px-4 -mt-6 flex-1 flex flex-col gap-5">
+
+            <!-- Kad Borang Utama -->
+            <section class="bg-white rounded-2xl p-5 shadow-md border border-slate-100">
+                <form id="parcelForm" class="space-y-4">
+                    <div>
+                        <label for="customerName" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                            Nama Pelanggan
+                        </label>
+                        <input
+                            type="text"
+                            id="customerName"
+                            required
+                            placeholder="Contoh: Siti Aminah"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="parcelQty" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                                Kuantiti Parcel
+                            </label>
+                            <input
+                                type="number"
+                                id="parcelQty"
+                                min="1"
+                                value="1"
+                                required
+                                class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-bold text-base focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
+                            >
+                        </div>
+                        <div>
+                            <label for="spxPin" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                                No. Pin SPX
+                            </label>
+                            <input
+                                type="text"
+                                id="spxPin"
+                                required
+                                placeholder="Contoh: 7741"
+                                class="w-full px-4 py-3 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 font-mono font-extrabold text-base uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Butang Utama Berkontras Tinggi -->
+                    <button
+                        type="submit"
+                        class="w-full py-3.5 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        No Pin Anda Di Sini
+                    </button>
+                </form>
+            </section>
+
+            <!-- Kad Notis / Peringatan Pengurus -->
+            <section class="bg-orange-50/80 rounded-2xl p-4 border-2 border-orange-300 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Peringatan Pengurus</div>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                        <span class="text-xl font-extrabold text-orange-600">WAJIB</span>
+                        <span class="text-xs text-slate-700 font-medium leading-tight">semak PIN SPX sebelum serahan</span>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <div class="text-[11px] font-semibold text-slate-500">Menunggu</div>
+                    <div id="pendingCountBadge" class="text-2xl font-extrabold text-blue-700 leading-none">0</div>
+                </div>
+            </section>
+
+            <!-- Senarai Rekod & Carian -->
+            <section class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Senarai Parcel</h2>
+                    <!-- Penapis Tab -->
+                    <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                        <button type="button" data-filter="menunggu" class="filter-btn px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">
+                            Menunggu
+                        </button>
+                        <button type="button" data-filter="selesai" class="filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                            Selesai
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kotak Carian Pantas -->
+                <div class="relative">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Cari nama atau No. PIN SPX..."
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+                    >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+
+                <!-- Bekas Senarai Kad Parcel -->
+                <div id="parcelList" class="space-y-2.5 pt-1">
+                    <!-- Diisi secara dinamik oleh JavaScript -->
+                </div>
+
+                <!-- Keadaan Kosong -->
+                <div id="emptyState" class="hidden text-center py-8 px-4">
+                    <p class="text-sm font-semibold text-slate-500">Tiada rekod parcel dijumpai.</p>
+                    <p class="text-xs text-slate-400 mt-1">Gunakan borang di atas untuk menambah rekod baharu.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal Pengesahan Padam (Ganti alert/confirm) -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-slate-900">Padam Rekod?</h3>
+            <p class="text-sm text-slate-600">
+                Adakah anda pasti mahu memadam rekod parcel bagi <strong id="deleteTargetName" class="text-slate-900"></strong>? Tindakan ini tidak boleh dibatalkan.
+            </p>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">
+                    Batal
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition">
+                    Ya, Padam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none"></div>
+
+    <script>
+        // Muatkan data daripada localStorage jika ada, jika tiada guna data awal contoh
+        const defaultParcels = [
+            {
+                id: 'p1',
+                name: 'Farhan Rosli',
+                qty: 1,
+                pin: '7741',
+                status: 'menunggu',
+                time: '10:05 PG'
+            },
+            {
+                id: 'p2',
+                name: 'Mei Ling',
+                qty: 4,
+                pin: '8920',
+                status: 'menunggu',
+                time: '09:42 PG'
+            },
+            {
+                id: 'p3',
+                name: 'Aiman Hakim',
+                qty: 2,
+                pin: '4821',
+                status: 'selesai',
+                time: '09:15 PG'
+            }
+        ];
+
+        let parcels = JSON.parse(localStorage.getItem('spx_parcels_data')) || defaultParcels;
+
+        function saveToStorage() {
+            localStorage.setItem('spx_parcels_data', JSON.stringify(parcels));
+        }
+
+        let currentFilter = 'menunggu';
+        let deleteTargetId = null;
+
+        // Elemen DOM
+        const parcelForm = document.getElementById('parcelForm');
+        const customerNameInput = document.getElementById('customerName');
+        const parcelQtyInput = document.getElementById('parcelQty');
+        const spxPinInput = document.getElementById('spxPin');
+        const parcelListEl = document.getElementById('parcelList');
+        const emptyStateEl = document.getElementById('emptyState');
+        const pendingCountBadge = document.getElementById('pendingCountBadge');
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteTargetName = document.getElementById('deleteTargetName');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // Fungsi memaparkan notifikasi toast
+        function showToast(message, type = 'success') {
+            const bgColor = type === 'success' ? 'bg-slate-900' : 'bg-blue-700';
+            const toast = document.createElement('div');
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-center toast-animate mb-2`;
+            toast.textContent = message;
+            toastContainer.innerHTML = '';
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 2600);
+        }
+
+        // Fungsi mendapatkan masa semasa dalam format Melayu
+        function getCurrentTimeLabel() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const period = hours >= 12 ? 'PTG' : 'PG';
+            hours = hours % 12 || 12;
+            return `${hours}:${minutes} ${period}`;
+        }
+
+        // Fungsi menyalin mesej peringatan WhatsApp (menggunakan execCommand untuk keserasian iFrame)
+        function copyWhatsAppMessage(id) {
+            const item = parcels.find(p => p.id === id);
+            if (!item) return;
+
+            const text = `Assalamualaikum/Salam ${item.name}, parcel SPX anda (${item.qty} unit) sudah sedia untuk diambil di Pusat Komuniti. Sila tunjukkan No. Pin SPX: *${item.pin}* semasa pengambilan. Terima kasih!`;
+
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.opacity = '0';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.focus();
+            tempTextArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(`Mesej WhatsApp untuk ${item.name} telah disalin!`, 'info');
+            } catch (err) {
+                showToast('Gagal menyalin mesej.');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Fungsi menukar status parcel (Menunggu <-> Selesai)
+        function toggleStatus(id) {
+            const item = parcels.find(p => p.id === id);
+            if (!item) return;
+
+            item.status = item.status === 'menunggu' ? 'selesai' : 'menunggu';
+            saveToStorage();
+            const statusText = item.status === 'selesai' ? 'telah diserahkan!' : 'dikembalikan ke senarai menunggu.';
+            showToast(`Parcel ${item.name} ${statusText}`);
+            renderParcels();
+        }
+
+        // Fungsi membuka modal pengesahan padam
+        function promptDelete(id) {
+            const item = parcels.find(p => p.id === id);
+            if (!item) return;
+
+            deleteTargetId = id;
+            deleteTargetName.textContent = item.name;
+            deleteModal.classList.remove('hidden');
+        }
+
+        // Fungsi melukis semula senarai parcel
+        function renderParcels() {
+            const query = searchInput.value.trim().toLowerCase();
+
+            // Kemas kini lencana jumlah menunggu
+            const pendingCount = parcels.filter(p => p.status === 'menunggu').length;
+            pendingCountBadge.textContent = pendingCount;
+
+            // Tapis mengikut tab dan carian
+            const filtered = parcels.filter(item => {
+                const matchesTab = item.status === currentFilter;
+                const matchesQuery = item.name.toLowerCase().includes(query) || item.pin.toLowerCase().includes(query);
+                return matchesTab && matchesQuery;
+            });
+
+            parcelListEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+            emptyStateEl.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const isDone = item.status === 'selesai';
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 transition space-y-3';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full ${isDone ? 'bg-emerald-500' : 'bg-orange-500'}"></span>
+                                <h3 class="font-bold text-slate-900 text-base leading-tight">${escapeHtml(item.name)}</h3>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1 font-medium">
+                                ${item.qty} bungkusan • Direkod ${item.time}
+                            </p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-700 font-mono font-extrabold text-sm tracking-wider border border-orange-200">
+                            ${escapeHtml(item.pin)}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1 border-t border-slate-200/70">
+                        <button
+                            type="button"
+                            onclick="toggleStatus('${item.id}')"
+                            class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition ${
+                                isDone
+                                    ? 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                                    : 'bg-blue-700 text-white hover:bg-blue-800 shadow-xs'
+                            }"
+                        >
+                            ${isDone ? 'Tanda Menunggu' : 'Sahkan Serahan'}
+                        </button>
+                        <button
+                            type="button"
+                            onclick="copyWhatsAppMessage('${item.id}')"
+                            class="py-2 px-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition"
+                            title="Salin Mesej WhatsApp"
+                        >
+                            Salin WA
+                        </button>
+                        <button
+                            type="button"
+                            onclick="promptDelete('${item.id}')"
+                            class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                            title="Padam Rekod"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                parcelListEl.appendChild(card);
+            });
+        }
+
+        // Elakkan isu XSS semasa memaparkan teks pengguna
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Pengendali penghantaran borang baharu
+        parcelForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = customerNameInput.value.trim();
+            const qty = parseInt(parcelQtyInput.value, 10) || 1;
+            const pin = spxPinInput.value.trim().toUpperCase();
+
+            if (!name || !pin) return;
+
+            const newParcel = {
+                id: 'p-' + Date.now(),
+                name,
+                qty,
+                pin,
+                status: 'menunggu',
+                time: getCurrentTimeLabel()
+            };
+
+            parcels.unshift(newParcel);
+            saveToStorage();
+            parcelForm.reset();
+            parcelQtyInput.value = '1';
+
+            // Tukar ke tab menunggu supaya rekod baharu terus kelihatan
+            if (currentFilter !== 'menunggu') {
+                currentFilter = 'menunggu';
+                updateFilterUI();
+            }
+
+            renderParcels();
+            showToast(`Rekod ${name} (PIN: ${pin}) berjaya disimpan!`);
+            customerNameInput.focus();
+        });
+
+        // Pengendali penapis tab
+        function updateFilterUI() {
+            filterBtns.forEach(btn => {
+                if (btn.dataset.filter === currentFilter) {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition';
+                } else {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                }
+            });
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                updateFilterUI();
+                renderParcels();
+            });
+        });
+
+        // Pengendali carian
+        searchInput.addEventListener('input', renderParcels);
+
+        // Pengendali modal padam
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModal.classList.add('hidden');
+            deleteTargetId = null;
+        });
+
+        confirmDeleteBtn.addEventListener('click', () => {
+            if (deleteTargetId) {
+                parcels = parcels.filter(p => p.id !== deleteTargetId);
+                saveToStorage();
+                renderParcels();
+                showToast('Rekod telah dipadam.');
+            }
+            deleteModal.classList.add('hidden');
+            deleteTargetId = null;
+        });
+
+        // Paparan awal
+        renderParcels();
+    </script>
+</body>
+</html>
